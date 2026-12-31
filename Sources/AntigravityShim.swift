@@ -124,12 +124,12 @@ extension Section {
     }
 }
 
-// MARK: ForEach.create for Identifiable (iOS 26) — static method, constrained Element == ID
-extension ForEach where Element == ID, Element: Identifiable {
+// MARK: ForEach.create for Identifiable (iOS 26) — static method
+extension ForEach where Data.Element == ID, Data.Element: Identifiable {
     @_silgen_name("$s7SwiftUI7ForEachVAA7Element_2IDQZRs_s12IdentifiableADRpzrlE6create_7contentACyxq_q0_Gx_q0_AHctFZ")
     public static func _shimCreateIdentifiable(
         _ data: Data,
-        @ViewBuilder content: (Element) -> Content
+        @ViewBuilder content: (Data.Element) -> Content
     ) -> ForEach<Data, ID, Content> {
         ForEach(data, content: content)
     }
