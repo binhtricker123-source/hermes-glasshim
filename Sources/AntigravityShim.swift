@@ -111,24 +111,28 @@ public func _shimButtonRoleAction(role: ButtonRole?, action: @escaping () -> Voi
     Button(role: role, action: action) { DefaultButtonLabel() }
 }
 
-// MARK: Section.create(isExpanded:content:header:footer:)
-@_silgen_name("$s7SwiftUI7SectionV6create10isExpanded7content6header6footerACyxq_q0_GAA7BindingVySbGSg_q_xq0_tFZ")
-public func _shimSectionCreate<Parent: View, Content: View, Footer: View>(
-    isExpanded: Binding<Bool>?,
-    @ViewBuilder content: () -> Content,
-    @ViewBuilder header: () -> Parent,
-    @ViewBuilder footer: () -> Footer
-) -> Section<Parent, Content, Footer> {
-    Section(content: content, header: header, footer: footer)
+// MARK: Section.create(isExpanded:content:header:footer:) — static method on Section
+extension Section {
+    @_silgen_name("$s7SwiftUI7SectionV6create10isExpanded7content6header6footerACyxq_q0_GAA7BindingVySbGSg_q_xq0_tFZ")
+    public static func _shimSectionCreate(
+        isExpanded: Binding<Bool>?,
+        content: Content,
+        header: Parent,
+        footer: Footer
+    ) -> Section<Parent, Content, Footer> {
+        Section(content: { content }, header: { header }, footer: { footer })
+    }
 }
 
-// MARK: ForEach.create for Identifiable (iOS 26)
-@_silgen_name("$s7SwiftUI7ForEachVAA7Element_2IDQZRs_s12IdentifiableADRpzrlE6create_7contentACyxq_q0_Gx_q0_AHctFZ")
-public func _shimForEachIdentifiableCreate<Data: RandomAccessCollection, Content: View>(
-    _ data: Data,
-    @ViewBuilder content: @escaping (Data.Element) -> Content
-) -> ForEach<Data, Data.Element.ID, Content> where Data.Element: Identifiable {
-    ForEach(data, content: content)
+// MARK: ForEach.create for Identifiable (iOS 26) — static method, constrained Element == ID
+extension ForEach where Element == ID, Element: Identifiable {
+    @_silgen_name("$s7SwiftUI7ForEachVAA7Element_2IDQZRs_s12IdentifiableADRpzrlE6create_7contentACyxq_q0_Gx_q0_AHctFZ")
+    public static func _shimCreateIdentifiable(
+        _ data: Data,
+        @ViewBuilder content: (Element) -> Content
+    ) -> ForEach<Data, ID, Content> {
+        ForEach(data, content: content)
+    }
 }
 
 // MARK: PreferenceKey new requirement (iOS 26)
