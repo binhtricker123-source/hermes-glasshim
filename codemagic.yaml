@@ -1,0 +1,42 @@
+workflows:
+  build-glasshim:
+    name: build-glasshim
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Toolchain info
+        script: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun swiftc --version
+      - name: Build GlassShim.raw.dylib (module ShimUIX)
+        script: |
+          set -o pipefail
+          xcrun --sdk iphoneos swiftc \
+            -target arm64-apple-ios18.0 \
+            -module-name ShimUIX \
+            -enable-library-evolution \
+            -emit-library \
+            -Xlinker -alias_list -Xlinker aliases.txt \
+            -o GlassShim.raw.dylib \
+            Sources/GlassShim.swift Sources/AntigravityShim.swift
+          ls -la GlassShim.raw.dylib
+      - name: Rewrite module name 7ShimUIX -> 7SwiftUI + sign
+        script: |
+          python3 patch_module_name.py GlassShim.raw.dylib
+          cp GlassShim.raw.dylib GlassShim.dylib
+          codesign -s - --force GlassShim.dylib || true
+      - name: Symbol parity check
+        script: |
+          nm -gU GlassShim.dylib | awk '{print $NF}' | LC_ALL=C sort -u > exports.txt
+          echo "exported symbols: $(wc -l < exports.txt)"
+          LC_ALL=C comm -23 <(LC_ALL=C sort targets.txt) <(LC_ALL=C sort exports.txt) > missing.txt
+          echo "=== missing ==="
+          cat missing.txt
+          echo "missing count: $(wc -l < missing.txt)"
+    artifacts:
+      - GlassShim.dylib
+      - exports.txt
+      - missing.txt
