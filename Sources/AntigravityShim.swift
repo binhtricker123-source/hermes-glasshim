@@ -49,14 +49,12 @@ public struct TupleContent<each Content: View>: View {
 
 // MARK: Task modifiers
 public struct _TaskModifier2: ViewModifier {
-    public init(name: String, executorPreference: (any TaskExecutor)?, priority: TaskPriority?,
-                action: @escaping @Sendable () async -> Void) {}
+    public init() {}
     public func body(content: Content) -> some View { content }
 }
 
 public struct _TaskValueModifier2<Value: Equatable>: ViewModifier {
-    public init(id: Value, name: String, executorPreference: (any TaskExecutor)?, priority: TaskPriority?,
-                action: @escaping @Sendable () async -> Void) {}
+    public init() {}
     public func body(content: Content) -> some View { content }
 }
 
@@ -79,16 +77,16 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: ToolbarContent / CustomizableToolbarContent options
+// MARK: ToolbarContent / CustomizableToolbarContent modifiers (iOS 26: funcs, not properties)
 extension ToolbarContent {
-    public var axisBehavior: ToolbarItemAxisBehavior { .horizontalOnly }
-    public var visibilityPriority: ToolbarItemVisibilityPriority { .high }
-    public var sharedBackgroundVisibility: Visibility { .automatic }
+    public func axisBehavior(_ behavior: ToolbarItemAxisBehavior) -> some ToolbarContent { self }
+    public func visibilityPriority(_ priority: ToolbarItemVisibilityPriority) -> some ToolbarContent { self }
+    public func sharedBackgroundVisibility(_ visibility: Visibility) -> some ToolbarContent { self }
 }
 
 extension CustomizableToolbarContent {
-    public var axisBehavior: ToolbarItemAxisBehavior { .horizontalOnly }
-    public var visibilityPriority: ToolbarItemVisibilityPriority { .high }
+    public func axisBehavior(_ behavior: ToolbarItemAxisBehavior) -> some CustomizableToolbarContent { self }
+    public func visibilityPriority(_ priority: ToolbarItemVisibilityPriority) -> some CustomizableToolbarContent { self }
 }
 
 // MARK: View modifiers (exact symbols via @_silgen_name, same trick as GlassShim.swift)
@@ -108,20 +106,64 @@ extension View {
 }
 
 // MARK: Button(role:action:) where Label == DefaultButtonLabel  (iOS 26)
-extension Button where Label == DefaultButtonLabel {
-    public init(role: ButtonRole?, action: @escaping () -> Void) {
-        self.init(role: role, action: action) { DefaultButtonLabel() }
-    }
+@_silgen_name("$s7SwiftUI6ButtonVA2A07DefaultC5LabelVRszrlE4role6actionACyAEGAA0C4RoleV_yyctcfC")
+public func _shimButtonRoleAction(role: ButtonRole?, action: @escaping () -> Void) -> Button<DefaultButtonLabel> {
+    Button(role: role, action: action) { DefaultButtonLabel() }
 }
 
 // MARK: Section.create(isExpanded:content:header:footer:)
-extension Section {
-    public static func create<C: View, H: View, F: View>(
-        isExpanded: Binding<Bool>?,
-        @ViewBuilder content: () -> C,
-        @ViewBuilder header: () -> H,
-        @ViewBuilder footer: () -> F
-    ) -> some View {
-        content()
-    }
+@_silgen_name("$s7SwiftUI7SectionV6create10isExpanded7content6header6footerACyxq_q0_GAA7BindingVySbGSg_q_xq0_tFZ")
+public func _shimSectionCreate<Parent: View, Content: View, Footer: View>(
+    isExpanded: Binding<Bool>?,
+    @ViewBuilder content: () -> Content,
+    @ViewBuilder header: () -> Parent,
+    @ViewBuilder footer: () -> Footer
+) -> Section<Parent, Content, Footer> {
+    Section(content: content, header: header, footer: footer)
+}
+
+// MARK: ForEach.create for Identifiable (iOS 26)
+@_silgen_name("$s7SwiftUI7ForEachVAA7Element_2IDQZRs_s12IdentifiableADRpzrlE6create_7contentACyxq_q0_Gx_q0_AHctFZ")
+public func _shimForEachIdentifiableCreate<Data: RandomAccessCollection, Content: View>(
+    _ data: Data,
+    @ViewBuilder content: @escaping (Data.Element) -> Content
+) -> ForEach<Data, Data.Element.ID, Content> where Data.Element: Identifiable {
+    ForEach(data, content: content)
+}
+
+// MARK: PreferenceKey new requirement (iOS 26)
+@_silgen_name("$s7SwiftUI13PreferenceKeyP22_preferenceValuesEqualySb5ValueQz_AFtFZTq")
+public func _shimPrefEqTq<K: PreferenceKey>(_ a: K.Value, _ b: K.Value) -> Bool { false }
+
+@_silgen_name("$s7SwiftUI13PreferenceKeyPAAE22_preferenceValuesEqualySb5ValueQz_AFtFZ")
+public func _shimPrefEqDefault<K: PreferenceKey>(_ a: K.Value, _ b: K.Value) -> Bool { false }
+
+@_silgen_name("$s7SwiftUI13PreferenceKeyPAASQ5ValueRpzrlE22_preferenceValuesEqualySbAE_AEtFZ")
+public func _shimPrefEqEquatable<K: PreferenceKey>(_ a: K.Value, _ b: K.Value) -> Bool where K.Value: Equatable { a == b }
+
+// MARK: DynamicProperty new requirement (iOS 26)
+@_silgen_name("$s7SwiftUI15DynamicPropertyP20_propertyStorageSizeSiSgvgZTq")
+public func _shimDPSizeTq<K: DynamicProperty>(_: K.Type) -> Int? { nil }
+
+@_silgen_name("$s7SwiftUI15DynamicPropertyPAAE20_propertyStorageSizeSiSgvgZ")
+public func _shimDPSizeDefault<K: DynamicProperty>(_: K.Type) -> Int? { nil }
+
+// MARK: _TaskModifier2 / _TaskValueModifier2 inits (iOS 26)
+@_silgen_name("$s7SwiftUI14_TaskModifier2V4name18executorPreference8priority6actionACSS_Sch_pSgScPyyYaYAcntcfC")
+public func _shimTaskModifier2Init(name: String, executorPreference: (any TaskExecutor)?,
+                                   priority: TaskPriority?, action: @escaping @Sendable () async -> Void) -> _TaskModifier2 {
+    _TaskModifier2()
+}
+
+@_silgen_name("$s7SwiftUI19_TaskValueModifier2V2id4name18executorPreference8priority6actionACyxGx_SSSch_pSgScPyyYaYAcntcfC")
+public func _shimTaskValueModifier2Init<Value: Equatable>(id: Value, name: String,
+                                                          executorPreference: (any TaskExecutor)?,
+                                                          priority: TaskPriority?,
+                                                          action: @escaping @Sendable () async -> Void) -> _TaskValueModifier2<Value> {
+    _TaskValueModifier2<Value>()
+}
+
+// MARK: Glass.clear
+extension Glass {
+    public static var clear: Glass { Glass() }
 }
