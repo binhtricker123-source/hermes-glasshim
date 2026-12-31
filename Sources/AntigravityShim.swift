@@ -98,19 +98,12 @@ extension View {
                                           alignment: HorizontalAlignment = .center,
                                           spacing: CGFloat? = nil,
                                           @ViewBuilder content: () -> V) -> some View {
-        self.safeAreaInset(edge: Self._edge(edge), spacing: spacing) { content() }
+        self.safeAreaInset(edge: edge, alignment: alignment, spacing: spacing) { content() }
     }
 
     @_silgen_name("$s7SwiftUI4ViewPAAE21searchToolbarBehavioryQrAA06SearcheF0VF")
     public func _shimSearchToolbarBehavior(_ behavior: SearchToolbarBehavior) -> some View {
         self
-    }
-
-    private static func _edge(_ e: VerticalEdge) -> SwiftUI.Edge.Set {
-        switch e {
-        case .top: return .top
-        default: return .bottom
-        }
     }
 }
 
@@ -123,11 +116,11 @@ extension Button where Label == DefaultButtonLabel {
 
 // MARK: Section.create(isExpanded:content:header:footer:)
 extension Section {
-    public static func create<Content: View, Header: View, Footer: View>(
+    public static func create<C: View, H: View, F: View>(
         isExpanded: Binding<Bool>?,
-        @ViewBuilder content: () -> Content,
-        @ViewBuilder header: () -> Header,
-        @ViewBuilder footer: () -> Footer
+        @ViewBuilder content: () -> C,
+        @ViewBuilder header: () -> H,
+        @ViewBuilder footer: () -> F
     ) -> some View {
         content()
     }
