@@ -133,13 +133,13 @@ public func _shimForEachIdentifiableCreate<Data: RandomAccessCollection, Content
 
 // MARK: PreferenceKey new requirement (iOS 26)
 @_silgen_name("$s7SwiftUI13PreferenceKeyP22_preferenceValuesEqualySb5ValueQz_AFtFZTq")
-public func _shimPrefEqTq<K: PreferenceKey>(_ a: K.Value, _ b: K.Value) -> Bool { false }
+public func _shimPrefEqTq<V>(_ a: V, _ b: V) -> Bool { false }
 
 @_silgen_name("$s7SwiftUI13PreferenceKeyPAAE22_preferenceValuesEqualySb5ValueQz_AFtFZ")
-public func _shimPrefEqDefault<K: PreferenceKey>(_ a: K.Value, _ b: K.Value) -> Bool { false }
+public func _shimPrefEqDefault<V>(_ a: V, _ b: V) -> Bool { false }
 
 @_silgen_name("$s7SwiftUI13PreferenceKeyPAASQ5ValueRpzrlE22_preferenceValuesEqualySbAE_AEtFZ")
-public func _shimPrefEqEquatable<K: PreferenceKey>(_ a: K.Value, _ b: K.Value) -> Bool where K.Value: Equatable { a == b }
+public func _shimPrefEqEquatable<V: Equatable>(_ a: V, _ b: V) -> Bool { a == b }
 
 // MARK: DynamicProperty new requirement (iOS 26)
 @_silgen_name("$s7SwiftUI15DynamicPropertyP20_propertyStorageSizeSiSgvgZTq")
